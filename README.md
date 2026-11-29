@@ -1,4 +1,4 @@
-# Dila-Dila – User Accounts, Authentication, Profile and Password Management (Increments 1 and 2)
+# Dila-Dila – User Accounts, Authentication, Profile and Password Management (Increments 1 to 3)
 
 Spring Boot 3 + PostgreSQL backend, React (Vite) frontend. Server-side sessions, BCrypt hashes, RBAC in both tiers.
 
@@ -53,3 +53,21 @@ New tables/columns: `users.phone, bio, avatar_url, updated_at` and `password_res
 
 ## SRS note
 The SRS specifies Google sign-in (FR-001, NFR-004) with per-project roles. This increment implements local email/password accounts with account-level roles (LEAD, MEMBER) as the assignment requires. Suggested SRS addendum: local credentials are an additional sign-in method; Google OAuth remains planned for a later increment.
+
+
+## Increment 3: projects, task board, discussion and dashboard
+
+Core SRS features (see `docs/Increment-3-Completion-Report.pdf` for FR IDs):
+projects with per-project roles (Lead/Member), invitations (applied at registration for new emails),
+task board with one owner per task, status changes (owner or lead), task discussion,
+decision log with search, progress dashboard (totals, completion rate, overdue, workload), CSV export.
+New API: `/api/projects/**` (403 non-member/non-lead, 404 unknown, 409 archived or conflict, 422 business-rule errors).
+Schema: `database/schema.sql` (projects, project_members, project_invitations, tasks, task_status_history, task_comments).
+Tests: `mvn test` (adds `ProjectsFlowTest`).
+
+### Demo script (Increment 3)
+1. Register `lead.demo@diladila.test` and `member.demo@diladila.test` (password `DemoPass123`).
+2. As the lead: Projects -> create a project -> Members -> invite the member -> Task board -> New task (owner = member, due date in the past for an Overdue marker).
+3. As the member: open the task, change status, post a comment; mark it as a decision.
+4. Check Decision log, Dashboard, and that the member cannot see lead-only buttons.
+Not implemented: Google sign-in, FCM reminders, Google Calendar sync, @mentions.

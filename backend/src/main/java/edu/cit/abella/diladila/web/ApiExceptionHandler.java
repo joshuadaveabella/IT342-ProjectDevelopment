@@ -59,4 +59,25 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of(
                 "status", 400, "error", new InvalidResetTokenException().getMessage()));
     }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Map<String, Object>> notFound(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("status", 404, "error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ForbiddenOperationException.class)
+    public ResponseEntity<Map<String, Object>> forbidden(ForbiddenOperationException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("status", 403, "error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, Object>> conflict(ConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", 409, "error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(UnprocessableException.class)
+    public ResponseEntity<Map<String, Object>> unprocessable(UnprocessableException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
+                "status", 422, "error", ex.getMessage(), "fields", ex.getFields()));
+    }
 }
