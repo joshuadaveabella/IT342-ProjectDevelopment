@@ -9,6 +9,8 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Profile from './pages/Profile';
+import Projects from './pages/Projects';
+import ProjectPage from './pages/ProjectPage';
 import { Forbidden, LeadDashboard, MemberDashboard, TeamAccounts } from './pages/Dashboard';
 import './styles.css';
 
@@ -24,6 +26,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/forbidden" element={<Forbidden />} />
           <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+            <Route path="/projects" element={<ProtectedRoute roles={['MEMBER', 'LEAD']}><Projects /></ProtectedRoute>} />
+            <Route path="/projects/:projectId" element={<ProtectedRoute roles={['MEMBER', 'LEAD']}><ProjectPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute roles={['MEMBER', 'LEAD']}><Profile /></ProtectedRoute>} />
             <Route path="/member" element={<ProtectedRoute roles={['MEMBER', 'LEAD']}><MemberDashboard /></ProtectedRoute>} />
             <Route path="/lead" element={<ProtectedRoute roles={['LEAD']}><LeadDashboard /></ProtectedRoute>} />
