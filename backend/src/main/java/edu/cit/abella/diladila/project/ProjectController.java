@@ -1,5 +1,7 @@
 package edu.cit.abella.diladila.project;
 
+import edu.cit.abella.diladila.web.Paging;
+import org.springframework.web.bind.annotation.RequestParam;
 import edu.cit.abella.diladila.project.ProjectDtos.InviteRequest;
 import edu.cit.abella.diladila.project.ProjectDtos.InviteResult;
 import edu.cit.abella.diladila.project.ProjectDtos.MemberView;
@@ -33,8 +35,10 @@ public class ProjectController {
     }
 
     @GetMapping
-    public List<ProjectSummary> list(Authentication auth) {
-        return service.list(auth.getName());
+    public ResponseEntity<List<ProjectSummary>> list(@RequestParam(required = false) Integer page,
+                                                     @RequestParam(required = false) Integer size,
+                                                     Authentication auth) {
+        return Paging.of(service.list(auth.getName()), page, size);
     }
 
     @PostMapping
@@ -56,6 +60,18 @@ public class ProjectController {
     @PostMapping("/{projectId}/archive")
     public ProjectDetail archive(@PathVariable Long projectId, Authentication auth) {
         return service.archive(projectId, auth.getName());
+    }
+
+    @PostMapping("/{projectId}/restore")
+    public ProjectDetail restore(@PathVariable Long projectId, Authentication auth) {
+        return service.restore(projectId, auth.getName());
+    }
+
+    @DeleteMapping("/{projectId}/invitations/{invitationId}")
+    public ResponseEntity<Void> cancelInvitation(@PathVariable Long projectId, @PathVariable Long invitationId,
+                                                 Authentication auth) {
+        service.cancelInvitation(projectId, auth.getName(), invitationId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{projectId}/invitations")

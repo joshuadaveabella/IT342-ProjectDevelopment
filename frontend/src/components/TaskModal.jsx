@@ -18,6 +18,7 @@ export default function TaskModal({ project, taskId, onClose, onChanged }) {
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
   const [editing, setEditing] = useState(false);
+  const [posting, setPosting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -42,9 +43,12 @@ export default function TaskModal({ project, taskId, onClose, onChanged }) {
   const post = async (e) => {
     e.preventDefault();
     if (!body.trim()) { setCommentError('Comment cannot be empty'); return; }
+    if (posting) return;
     setCommentError('');
+    setPosting(true);
     try { await api.post(`${base}/comments`, { body }); setBody(''); await load(); }
     catch (err) { setCommentError(errorMessage(err)); }
+    finally { setPosting(false); }
   };
 
   const saveEdit = (c) => run(async () => { await api.put(`${base}/comments/${c.id}`, { body: editText }); setEditingId(null); });
@@ -122,7 +126,7 @@ export default function TaskModal({ project, taskId, onClose, onChanged }) {
                 <textarea rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={!!commentError} />
                 {commentError && <span className="field-error">{commentError}</span>}
               </label>
-              <div><button className="btn">Post comment</button></div>
+              <div><button className="btn" disabled={posting}>{posting ? 'Posting…' : 'Post comment'}</button></div>
             </form>
           )}
         </>
