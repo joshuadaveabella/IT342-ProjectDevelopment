@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Profile from './pages/Profile';
+import NotFound from './pages/NotFound';
 import Projects from './pages/Projects';
 import ProjectPage from './pages/ProjectPage';
 import { Forbidden, LeadDashboard, MemberDashboard, TeamAccounts } from './pages/Dashboard';
@@ -33,7 +34,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/lead" element={<ProtectedRoute roles={['LEAD']}><LeadDashboard /></ProtectedRoute>} />
             <Route path="/lead/team" element={<ProtectedRoute roles={['LEAD']}><TeamAccounts /></ProtectedRoute>} />
           </Route>
-          <Route path="*" element={<HomeRedirect />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
