@@ -57,3 +57,17 @@ textarea[aria-invalid="true"] { border-color:var(--err); }
 .two-col.tight { gap:12px; } .progress { height:10px; background:#e3e6f0; border-radius:99px; overflow:hidden; margin:0 0 16px; }
 .progress div { height:100%; background:var(--ok); }
 @media (max-width:600px) { .modal { padding:14px; } .board { grid-template-columns:1fr; } }
+
+/* ---- hardening: drag and drop board, google button ---- */
+.task-card.movable { cursor: grab; }
+.task-card[draggable="true"]:active { cursor: grabbing; }
+.column.drop-target { outline: 2px dashed var(--brand); outline-offset: -4px; background: rgba(79, 70, 229, 0.05); }
+.google-signin { margin-top: 4px; }
+.task-card:focus-visible { outline: 2px solid var(--brand); }
+
+/* ---- hardening: drag and drop board, google button ---- */
+.task-card.movable { cursor: grab; }
+.task-card[draggable="true"]:active { cursor: grabbing; }
+.column.drop-target { outline: 2px dashed var(--brand); outline-offset: -4px; background: rgba(59, 79, 216, 0.06); }
+.google-signin { margin-top: 4px; }
+.task-card:focus-visible { outline: 2px solid var(--brand); }
