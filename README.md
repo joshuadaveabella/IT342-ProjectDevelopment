@@ -71,3 +71,40 @@ Tests: `mvn test` (adds `ProjectsFlowTest`).
 3. As the member: open the task, change status, post a comment; mark it as a decision.
 4. Check Decision log, Dashboard, and that the member cannot see lead-only buttons.
 Not implemented: Google sign-in, FCM reminders, Google Calendar sync, @mentions.
+
+## Hardening (no new features)
+
+What changed: consistent JSON errors (400/401/403/404/405/409/422/429/500/503, no stack traces), pagination on list endpoints,
+sessions end after a password change (ISS-02), failed-login limit (ISS-03), drag-and-drop board (ISS-04), reopen project and
+cancel invitation (ISS-05), React 401 redirect, Not Found page, double-submit guards, and two resilient external systems:
+**Google sign-in** (token verified by the backend, 3 s connect / 5 s read timeout, 503 + fallback to password sign-in) and
+**SMTP email** (5 s timeouts, failures logged, user still gets the generic answer). Details: `docs/` hardening report.
+
+### Run the backend tests
+```
+cd backend
+mvn test                      # all tests, H2 in memory, no database or internet needed
+mvn test -Dtest=HardeningTest # only the hardening tests
+```
+Windows PowerShell is the same. Reports are written to `backend/target/surefire-reports`.
+No `mvnw` wrapper is committed, so use an installed Maven 3.9+.
+
+### Environment variables (never commit values)
+| Variable | Purpose |
+|---|---|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL / Supabase |
+| `CORS_ALLOWED_ORIGINS` | Frontend origin(s), default `http://localhost:5173`. `*` is rejected at startup |
+| `GOOGLE_CLIENT_ID` | Optional. Enables the "Sign in with Google" button (OAuth Web client id; no client secret is used) |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Optional real reset emails |
+| `COOKIE_SECURE=true` | When served over HTTPS |
+
+Google setup: Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID > Web application, add
+`http://localhost:5173` under Authorized JavaScript origins, then set `GOOGLE_CLIENT_ID` before starting the backend.
+
+### Pagination
+`GET /api/projects`, `/api/projects/{id}/tasks`, `/comments`, `/decisions` and `/api/lead/users` accept `?page=0&size=50`
+(size 1-200, default 100). The body stays an array; `X-Total-Count`, `X-Page`, `X-Page-Size` headers describe the page.
+
+### Branches
+`main` (stable) <- `develop` <- `fix/iss-02-iss-03-session-and-login-limit`, `hardening/api-errors-and-pagination`,
+`hardening/integration-resilience`, `fix/iss-04-iss-05-board-and-project-lifecycle`, `test/hardening-tests`.
