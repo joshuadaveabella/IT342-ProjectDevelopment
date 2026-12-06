@@ -51,6 +51,10 @@ public class AppUser {
     @Column(name = "avatar_url", length = 255)
     private String avatarUrl;
 
+    /** Set whenever the password changes; sessions that started earlier are ended (see SessionFreshnessFilter). */
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -90,6 +94,7 @@ public class AppUser {
 
     public void changePasswordHash(String newHash) {
         this.passwordHash = newHash;
+        this.passwordChangedAt = Instant.now();
     }
 
     public Long getId() { return id; }
@@ -103,4 +108,5 @@ public class AppUser {
     public String getAvatarUrl() { return avatarUrl; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public Instant getPasswordChangedAt() { return passwordChangedAt; }
 }

@@ -1,6 +1,7 @@
 package edu.cit.abella.diladila.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.cit.abella.diladila.user.AppUserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,7 +68,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, SecurityContextRepository repo) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, SecurityContextRepository repo,
+                                    AppUserRepository users) throws Exception {
         http
             .cors(c -> {})
             .securityContext(sc -> sc.securityContextRepository(repo))
@@ -76,10 +78,13 @@ public class SecurityConfig {
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .addFilterAfter(new CsrfCookieFilter(), org.springframework.security.web.csrf.CsrfFilter.class)
+            // ends sessions opened before a password change (ISS-02)
+            .addFilterAfter(new SessionFreshnessFilter(users),
+                org.springframework.security.web.context.SecurityContextHolderFilter.class)
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
-                    "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                    "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/google").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/api/auth/config").permitAll()
                 .requestMatchers("/api/lead/**").hasRole("LEAD")
                 .requestMatchers("/api/member/**").hasAnyRole("MEMBER", "LEAD")
                 .requestMatchers("/api/**").authenticated()
@@ -100,10 +105,14 @@ public class SecurityConfig {
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins:http://localhost:5173}") List<String> origins) {
+        if (origins.stream().anyMatch(o -> o.trim().equals("*"))) {
+            throw new IllegalStateException("app.cors.allowed-origins must list real origins; '*' is not allowed.");
+        }
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(origins);
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         c.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+        c.setExposedHeaders(List.of("X-Total-Count", "X-Page", "X-Page-Size", "Retry-After"));
         c.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/api/**", c);

@@ -16,6 +16,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS phone      VARCHAR(20);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS bio        VARCHAR(255);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ;  -- hardening: ends older sessions after a password change
 
 -- Increment 2: password reset tokens (only the SHA-256 hash of the token is stored)
 CREATE TABLE IF NOT EXISTS password_reset_tokens (

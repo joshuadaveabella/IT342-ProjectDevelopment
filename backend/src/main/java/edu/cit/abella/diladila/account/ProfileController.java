@@ -1,6 +1,7 @@
 package edu.cit.abella.diladila.account;
 
 import edu.cit.abella.diladila.auth.dto.UserResponse;
+import edu.cit.abella.diladila.config.SessionFreshnessFilter;
 import edu.cit.abella.diladila.user.AppUser;
 import edu.cit.abella.diladila.user.AppUserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,6 +50,8 @@ public class ProfileController {
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }
+        // Every OTHER session of this account ends (ISS-02); this one stays signed in
+        SessionFreshnessFilter.stamp(request);
         return ResponseEntity.noContent().build();
     }
 }
