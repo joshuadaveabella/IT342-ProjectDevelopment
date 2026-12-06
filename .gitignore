@@ -6,3 +6,11 @@ frontend/dist/
 *.iml
 *.env
 .env*
+
+# local files
+*.log
+~*.tmp
+~$*
+*.tmp
+run.log
+application-local.properties

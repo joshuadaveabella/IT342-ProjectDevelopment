@@ -103,6 +103,26 @@ public class ProjectService {
         return detail(projectId, email);
     }
 
+    /** ISS-05: a lead can reopen an archived project. */
+    @Transactional
+    public ProjectDetail restore(Long projectId, String email) {
+        ProjectMember me = access.requireLead(projectId, email);
+        me.getProject().restore();
+        projects.save(me.getProject());
+        return detail(projectId, email);
+    }
+
+    /** ISS-05: a lead can cancel an invitation that has not been used yet. */
+    @Transactional
+    public void cancelInvitation(Long projectId, String email, Long invitationId) {
+        ProjectMember me = access.requireLead(projectId, email);
+        access.requireWritable(me.getProject());
+        ProjectInvitation inv = invitations.findByProject(projectId).stream()
+                .filter(i -> i.getId().equals(invitationId)).findFirst()
+                .orElseThrow(() -> new NotFoundException("Invitation not found."));
+        invitations.delete(inv);
+    }
+
     /** FR-008: add the person now if they have an account, otherwise keep a pending invitation. */
     @Transactional
     public InviteResult invite(Long projectId, String email, InviteRequest req) {

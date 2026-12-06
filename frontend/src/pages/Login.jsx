@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { dashboardPath, useAuth } from '../AuthContext';
 import { errorMessage } from '../api';
+import GoogleSignIn from '../components/GoogleSignIn';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -35,6 +36,7 @@ export default function Login() {
         <h1>Sign in to Dila-Dila</h1>
         {location.state?.registered && <p className="ok" role="status">Account created. You can sign in now.</p>}
         {location.state?.reset && <p className="ok" role="status">Password updated. Sign in with your new password.</p>}
+        {location.state?.expired && <p className="error" role="alert">Your session ended. Please sign in again.</p>}
         {error && <p className="error" role="alert">{error}</p>}
         <label>Email
           <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -43,6 +45,7 @@ export default function Login() {
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <GoogleSignIn onError={setError} />
         <p className="muted"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="muted">No account? <Link to="/register">Create one</Link></p>
       </form>

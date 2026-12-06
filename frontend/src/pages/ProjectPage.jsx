@@ -16,6 +16,7 @@ export default function ProjectPage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', description: '' });
   const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
     return api.get(`/projects/${projectId}`)
@@ -37,16 +38,27 @@ export default function ProjectPage() {
   const save = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) { setErrors({ name: 'Project name is required' }); return; }
+    if (busy) return;
+    setBusy(true);
     try {
       await api.put(`/projects/${projectId}`, form);
       setEditing(false);
       await load();
-    } catch (err) { setErrors({ ...fieldErrors(err), form: errorMessage(err) }); }
+    } catch (err) { setErrors({ ...fieldErrors(err), form: errorMessage(err) }); } finally { setBusy(false); }
   };
 
   const archive = async () => {
-    if (!window.confirm('Archive this project? It becomes read-only and this cannot be undone.')) return;
-    try { await api.post(`/projects/${projectId}/archive`); await load(); } catch (err) { setError(errorMessage(err)); }
+    if (!window.confirm('Archive this project? It becomes read-only until a lead reopens it.')) return;
+    if (busy) return;
+    setBusy(true);
+    try { await api.post(`/projects/${projectId}/archive`); await load(); } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
+  };
+
+  const restore = async () => {
+    if (!window.confirm('Reopen this project? Members can change tasks and comments again.')) return;
+    if (busy) return;
+    setBusy(true);
+    try { await api.post(`/projects/${projectId}/restore`); await load(); } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   };
 
   return (
@@ -63,7 +75,7 @@ export default function ProjectPage() {
           <label>Description
             <textarea rows={3} maxLength={1000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </label>
-          <div className="row"><button className="btn">Save</button><button type="button" className="btn ghost" onClick={() => setEditing(false)}>Cancel</button></div>
+          <div className="row"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button><button type="button" className="btn ghost" onClick={() => setEditing(false)}>Cancel</button></div>
         </form>
       ) : (
         <div className="row between wrap">
@@ -74,7 +86,8 @@ export default function ProjectPage() {
           <div className="row">
             <span className={`badge ${project.myRole}`}>You: {project.myRole}</span>
             {isLead && !project.archived && <button className="btn ghost" onClick={startEdit}>Edit</button>}
-            {isLead && !project.archived && <button className="btn ghost" onClick={archive}>Archive</button>}
+            {isLead && !project.archived && <button className="btn ghost" disabled={busy} onClick={archive}>Archive</button>}
+            {isLead && project.archived && <button className="btn ghost" disabled={busy} onClick={restore}>Reopen project</button>}
           </div>
         </div>
       )}

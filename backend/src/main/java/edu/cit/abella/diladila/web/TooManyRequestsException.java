@@ -1,0 +1,15 @@
+package edu.cit.abella.diladila.web;
+
+/** Too many failed attempts; maps to HTTP 429 with a Retry-After header. */
+public class TooManyRequestsException extends RuntimeException {
+    private final long retryAfterSeconds;
+
+    public TooManyRequestsException(String message, long retryAfterSeconds) {
+        super(message);
+        this.retryAfterSeconds = retryAfterSeconds;
+    }
+
+    public long getRetryAfterSeconds() {
+        return retryAfterSeconds;
+    }
+}

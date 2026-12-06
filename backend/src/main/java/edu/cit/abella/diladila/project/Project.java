@@ -59,6 +59,10 @@ public class Project {
         this.description = description;
     }
 
+    public void restore() {
+        this.archived = false;
+    }
+
     public void archive() {
         this.archived = true;
     }
