@@ -1,5 +1,6 @@
 package edu.cit.abella.diladila.task;
 
+import edu.cit.abella.diladila.web.Paging;
 import edu.cit.abella.diladila.task.TaskDtos.CommentRequest;
 import edu.cit.abella.diladila.task.TaskDtos.CommentView;
 import edu.cit.abella.diladila.task.TaskDtos.DashboardView;
@@ -54,14 +55,16 @@ public class TaskController {
     }
 
     @GetMapping("/tasks")
-    public List<TaskView> listTasks(@PathVariable Long projectId,
+    public ResponseEntity<List<TaskView>> listTasks(@PathVariable Long projectId,
+                                    @RequestParam(required = false) Integer page,
+                                    @RequestParam(required = false) Integer size,
                                     @RequestParam(required = false) Long owner,
                                     @RequestParam(required = false) TaskStatus status,
                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                     @RequestParam(required = false) String q,
                                     Authentication auth) {
-        return tasks.list(projectId, auth.getName(), owner, status, from, to, q);
+        return Paging.of(tasks.list(projectId, auth.getName(), owner, status, from, to, q), page, size);
     }
 
     @GetMapping("/tasks/{taskId}")
@@ -91,9 +94,11 @@ public class TaskController {
     // ---- comments ----
 
     @GetMapping("/tasks/{taskId}/comments")
-    public List<CommentView> listComments(@PathVariable Long projectId, @PathVariable Long taskId,
+    public ResponseEntity<List<CommentView>> listComments(@PathVariable Long projectId, @PathVariable Long taskId,
+                                          @RequestParam(required = false) Integer page,
+                                          @RequestParam(required = false) Integer size,
                                           Authentication auth) {
-        return comments.list(projectId, taskId, auth.getName());
+        return Paging.of(comments.list(projectId, taskId, auth.getName()), page, size);
     }
 
     @PostMapping("/tasks/{taskId}/comments")
@@ -127,9 +132,12 @@ public class TaskController {
     // ---- decision log and dashboard ----
 
     @GetMapping("/decisions")
-    public List<DecisionView> decisions(@PathVariable Long projectId, @RequestParam(required = false) String q,
+    public ResponseEntity<List<DecisionView>> decisions(@PathVariable Long projectId,
+                                        @RequestParam(required = false) String q,
+                                        @RequestParam(required = false) Integer page,
+                                        @RequestParam(required = false) Integer size,
                                         Authentication auth) {
-        return comments.decisions(projectId, auth.getName(), q);
+        return Paging.of(comments.decisions(projectId, auth.getName(), q), page, size);
     }
 
     @GetMapping("/dashboard")

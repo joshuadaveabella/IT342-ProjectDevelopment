@@ -1,5 +1,7 @@
 package edu.cit.abella.diladila.user;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -14,4 +16,6 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     long countByRole(Role role);
 
     List<AppUser> findAllByOrderByCreatedAtDesc();
+
+    Page<AppUser> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

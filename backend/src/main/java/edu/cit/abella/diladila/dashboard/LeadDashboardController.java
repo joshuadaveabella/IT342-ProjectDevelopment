@@ -11,6 +11,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import edu.cit.abella.diladila.web.Paging;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import java.util.List;
 import java.util.Map;
 
@@ -47,7 +53,15 @@ public class LeadDashboardController {
 
     /** Lead-only operation: list registered accounts (used to pick team members). */
     @GetMapping("/users")
-    public List<UserResponse> listUsers() {
-        return users.findAllByOrderByCreatedAtDesc().stream().map(UserResponse::publicView).toList();
+    public ResponseEntity<List<UserResponse>> listUsers(@RequestParam(required = false) Integer page,
+                                                        @RequestParam(required = false) Integer size) {
+        int p = Paging.page(page);
+        int s = Paging.size(size);
+        Page<AppUser> result = users.findAllByOrderByCreatedAtDesc(PageRequest.of(p, s));
+        return ResponseEntity.ok()
+                .header("X-Total-Count", String.valueOf(result.getTotalElements()))
+                .header("X-Page", String.valueOf(p))
+                .header("X-Page-Size", String.valueOf(s))
+                .body(result.getContent().stream().map(UserResponse::publicView).toList());
     }
 }
